@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Ramadhan PAUD ANAK BANGSA </title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #e8f5e9, #ffffff);
+    margin:0;
+    padding:0;
+}
+
+header{
+    background:#2e7d32;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+header img{
+    width:80px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    margin-top:20px;
+}
+
+h2{
+    color:#1565c0;
+    border-bottom:2px solid #e0e0e0;
+    padding-bottom:5px;
+}
+
+label{
+    display:block;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+input, select, textarea{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+.radio-group{
+    display:flex;
+    gap:10px;
+}
+
+button{
+    background:#1565c0;
+    color:white;
+    padding:10px 20px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+button:hover{
+    background:#0d47a1;
+}
+
+canvas{
+    border:1px solid #ccc;
+    width:100%;
+    height:150px;
+}
+
+footer{
+    text-align:center;
+    padding:15px;
+    background:#2e7d32;
+    color:white;
+    margin-top:30px;
+}
+
+/* Popup */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:white;
+    padding:20px;
+    width:90%;
+    max-width:800px;
+}
+
+@media(max-width:600px){
+    .radio-group{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRetNNeyvt6EffE-iI_PetX9OvI885L5S_IWg&s">
+<h1>Laporan Kegiatan Ramadhan</h1>
+<h3>PAUD ANAK BANGSA</h3>
+<p>Desa Kondangjaya, Kecamatan Karawang Timur, Kabupaten Karawang</p>
+</header>
+
+<div class="container">
+
+<form id="ramadhanForm">
+
+<h2>A. Data Siswa</h2>
+<label>Nama Siswa</label>
+<input type="text" id="nama" required>
+
+<label>Kelas</label>
+<select id="kelas" required>
+<option value="">Pilih Kelas</option>
+<option>VII</option>
+<option>VIII</option>
+<option>IX</option>
+</select>
+
+<label>Tanggal</label>
+<input type="date" id="tanggal" required>
+
+<label>Ramadhan ke-</label>
+<input type="number" id="ramadhanKe" required>
+
+<h2>B. Sholat Wajib & Tarawih</h2>
+<div id="sholatContainer"></div>
+
+<h2>C. Makan Sahur</h2>
+<select id="sahur" required>
+<option value="">Pilih</option>
+<option>Iya</option>
+<option>Tidak</option>
+</select>
+
+<h2>D. Puasa Hari Ini</h2>
+<select id="puasa" required>
+<option value="">Pilih</option>
+<option>Iya</option>
+<option>Tidak</option>
+</select>
+
+<h2>E. Tadarus</h2>
+<select id="tadarus">
+<option value="Tidak">Tidak</option>
+<option value="Iya">Iya</option>
+</select>
+
+<div id="tadarusDetail" style="display:none;">
+<label>Nama Surat</label>
+<input type="text" id="surat">
+<label>Dari ayat ke-</label>
+<input type="number" id="ayatAwal">
+<label>Sampai ayat ke-</label>
+<input type="number" id="ayatAkhir">
+</div>
+
+<h2>F. Kuliah Subuh</h2>
+<label>Nama Penceramah</label>
+<input type="text" id="penceramah">
+<label>Tempat</label>
+<input type="text" id="tempat">
+<label>Isi Ceramah</label>
+<textarea id="isiCeramah"></textarea>
+
+<h2>G. Tanda Tangan</h2>
+<label>TTD Orang Tua</label>
+<canvas id="ttdOrtu"></canvas>
+<button type="button" onclick="clearCanvas('ttdOrtu')">Hapus</button>
+
+<label>TTD Murid</label>
+<canvas id="ttdMurid"></canvas>
+<button type="button" onclick="clearCanvas('ttdMurid')">Hapus</button>
+
+<button type="button" onclick="generateReport()">Unduh Laporan</button>
+
+</form>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<h3>Preview Laporan</h3>
+<div id="preview"></div>
+<br>
+<button id="downloadBtn">Download JPG A4</button>
+<button onclick="closeModal()">Tutup</button>
+</div>
+</div>
+
+<footer>
+© 2026 SMPN 6 Moncongloe | Ditandatangani oleh Orang Tua & Murid
+</footer>
+
+<script>
+// Generate Sholat
+const sholat = ["Subuh","Dzuhur","Ashar","Maghrib","Isya","Tarawih"];
+const container = document.getElementById("sholatContainer");
+
+sholat.forEach(nama=>{
+    let div = document.createElement("div");
+    div.innerHTML = `<label>${nama}</label>
+    <div class="radio-group">
+    <label><input type="radio" name="${nama}" value="SJ" required> SJ</label>
+    <label><input type="radio" name="${nama}" value="SS"> SS</label>
+    <label><input type="radio" name="${nama}" value="TS"> TS</label>
+    </div>`;
+    container.appendChild(div);
+});
+
+// Conditional Tadarus
+document.getElementById("tadarus").addEventListener("change", function(){
+    document.getElementById("tadarusDetail").style.display =
+    this.value === "Iya" ? "block" : "none";
+});
+
+// Signature
+function setupCanvas(id){
+    const canvas = document.getElementById(id);
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    canvas.addEventListener("mousedown",()=>drawing=true);
+    canvas.addEventListener("mouseup",()=>drawing=false);
+    canvas.addEventListener("mousemove",draw);
+
+    function draw(e){
+        if(!drawing) return;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#000";
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+    }
+}
+setupCanvas("ttdOrtu");
+setupCanvas("ttdMurid");
+
+function clearCanvas(id){
+    const canvas = document.getElementById(id);
+    canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+}
+
+// Generate Report
+function generateReport(){
+    const form = document.getElementById("ramadhanForm");
+    if(!form.checkValidity()){
+        alert("Harap isi semua data wajib.");
+        return;
+    }
+
+    let report = document.createElement("div");
+    report.style.width = "794px";
+    report.style.padding = "20px";
+    report.style.background = "white";
+    report.innerHTML = `<h2 style="text-align:center;">Laporan Kegiatan Ramadhan PAUD ANAK BANGSA</h2>
+    <p>Nama: ${nama.value}</p>
+    <p>Kelas: ${kelas.value}</p>
+    <p>Tanggal: ${tanggal.value}</p>
+    <p>Ramadhan ke-: ${ramadhanKe.value}</p>
+    <hr>
+    <p>Sahur: ${sahur.value}</p>
+    <p>Puasa: ${puasa.value}</p>
+    <p>Tadarus: ${tadarus.value}</p>
+    <p>Kuliah Subuh: ${penceramah.value} - ${tempat.value}</p>
+    <p>Isi Ceramah: ${isiCeramah.value}</p>
+    <br><p>Ditandatangani oleh Orang Tua & Murid</p>`;
+
+    document.getElementById("preview").innerHTML = "";
+    document.getElementById("preview").appendChild(report);
+
+    html2canvas(report,{scale:2}).then(canvas=>{
+        let img = canvas.toDataURL("image/jpeg",1.0);
+        document.getElementById("downloadBtn").onclick=function(){
+            let link = document.createElement("a");
+            link.href = img;
+            link.download = "Laporan-Ramadhan.jpg";
+            link.click();
+        };
+    });
+
+    document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display="none";
+}
+</script>
+
+</body>
+</html>
